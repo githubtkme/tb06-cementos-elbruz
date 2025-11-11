@@ -1,0 +1,113 @@
+{
+  "entityType" : "ASSET",
+  "entity" : {
+    "additionalInfo" : {
+      "description" : ""
+    },
+    "assetProfileId" : {
+      "entityType" : "ASSET_PROFILE",
+      "id" : "1b4c6fc0-5be4-11ef-90fa-3113fede6056"
+    },
+    "customerId" : {
+      "entityType" : "CUSTOMER",
+      "id" : "13814000-1dd2-11b2-8080-808080808080"
+    },
+    "externalId" : null,
+    "id" : {
+      "entityType" : "ASSET",
+      "id" : "6cf66fe0-63f2-11ef-90fa-3113fede6056"
+    },
+    "label" : null,
+    "name" : "PTL",
+    "ownerId" : null,
+    "type" : "default"
+  },
+  "relations" : [ {
+    "additionalInfo" : null,
+    "from" : {
+      "entityType" : "ASSET",
+      "id" : "6cf66fe0-63f2-11ef-90fa-3113fede6056"
+    },
+    "to" : {
+      "entityType" : "DEVICE",
+      "id" : "82cfe180-5f32-11ef-90fa-3113fede6056"
+    },
+    "type" : "Contains",
+    "typeGroup" : "COMMON",
+    "version" : 0
+  }, {
+    "additionalInfo" : null,
+    "from" : {
+      "entityType" : "ASSET",
+      "id" : "6cf66fe0-63f2-11ef-90fa-3113fede6056"
+    },
+    "to" : {
+      "entityType" : "DEVICE",
+      "id" : "99a3d830-5f32-11ef-90fa-3113fede6056"
+    },
+    "type" : "Contains",
+    "typeGroup" : "COMMON",
+    "version" : 0
+  }, {
+    "additionalInfo" : null,
+    "from" : {
+      "entityType" : "ASSET",
+      "id" : "6cf66fe0-63f2-11ef-90fa-3113fede6056"
+    },
+    "to" : {
+      "entityType" : "DEVICE",
+      "id" : "b6e41860-5f32-11ef-90fa-3113fede6056"
+    },
+    "type" : "Contains",
+    "typeGroup" : "COMMON",
+    "version" : 0
+  }, {
+    "additionalInfo" : null,
+    "from" : {
+      "entityType" : "ASSET",
+      "id" : "6cf66fe0-63f2-11ef-90fa-3113fede6056"
+    },
+    "to" : {
+      "entityType" : "DEVICE",
+      "id" : "c7c56260-5f32-11ef-90fa-3113fede6056"
+    },
+    "type" : "Contains",
+    "typeGroup" : "COMMON",
+    "version" : 0
+  } ],
+  "attributes" : {
+    "SERVER_SCOPE" : [ {
+      "booleanValue" : null,
+      "doubleValue" : null,
+      "jsonValue" : null,
+      "key" : "aliasCFE1",
+      "lastUpdateTs" : 1724708192960,
+      "longValue" : null,
+      "strValue" : "CFE"
+    }, {
+      "booleanValue" : null,
+      "doubleValue" : null,
+      "jsonValue" : null,
+      "key" : "aliasPLANTA1",
+      "lastUpdateTs" : 1724708196844,
+      "longValue" : null,
+      "strValue" : "PE"
+    }, {
+      "booleanValue" : null,
+      "doubleValue" : null,
+      "jsonValue" : null,
+      "key" : "aliasUPSE1",
+      "lastUpdateTs" : 1724708198386,
+      "longValue" : null,
+      "strValue" : "TGE"
+    }, {
+      "booleanValue" : null,
+      "doubleValue" : null,
+      "jsonValue" : null,
+      "key" : "aliasUPSS1",
+      "lastUpdateTs" : 1724708249952,
+      "longValue" : null,
+      "strValue" : "UPS"
+    } ]
+  }
+}

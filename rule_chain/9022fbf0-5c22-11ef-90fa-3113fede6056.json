@@ -1,0 +1,170 @@
+{
+  "entityType" : "RULE_CHAIN",
+  "entity" : {
+    "additionalInfo" : {
+      "description" : ""
+    },
+    "configuration" : null,
+    "debugMode" : false,
+    "externalId" : null,
+    "firstRuleNodeId" : {
+      "entityType" : "RULE_NODE",
+      "id" : "90343a00-5c22-11ef-90fa-3113fede6056"
+    },
+    "id" : {
+      "entityType" : "RULE_CHAIN",
+      "id" : "9022fbf0-5c22-11ef-90fa-3113fede6056"
+    },
+    "name" : "Procesamiento y almacenaje de datos dispositivos_S1S4",
+    "root" : false,
+    "type" : "CORE"
+  },
+  "metaData" : {
+    "connections" : [ {
+      "fromIndex" : 0,
+      "toIndex" : 4,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 3,
+      "toIndex" : 1,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 3,
+      "toIndex" : 2,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 4,
+      "toIndex" : 3,
+      "type" : "Success"
+    } ],
+    "firstNodeIndex" : 0,
+    "nodes" : [ {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 300,
+        "layoutY" : 151
+      },
+      "configuration" : {
+        "scriptLang" : "JS",
+        "jsScript" : "function formatNumber(num) {\n    var numStr = String(num);\n    var padding = '000';\n    return (padding + numStr).slice(-3);\n}\n\nvar dispositivo = JSON.parse(metadata.dispositivo);\nvar num = formatNumber(dispositivo.posicion + 1);\nvar base = msg.type + \"_\" + dispositivo.dispositivo + \"_\" + num;\n\nvar newMsg = {};\n\nnewMsg[base + \"_rssi\"] = msg.rssi;\nnewMsg[base + \"_battery\"] = msg.battery;\n\nif (msg.type === 'S1') {\n    newMsg[base + \"_temperature\"] = msg.temperature;\n    newMsg[base + \"_humidity\"] = msg.humidity;\n} else {\n    newMsg[base + \"_unlocked\"] = msg.unlocked;\n    newMsg[base + \"_uninstalled\"] = msg.uninstalled;\n}\n\ndispositivo.num = num;\n\nif(dispositivo.type === \"S1\"){\n    dispositivo.temperature = msg.temperature;\n    dispositivo.humidity = msg.humidity;   \n}else{\n    dispositivo.unlocked = msg.unlocked;\n    dispositivo.uninstalled = msg.uninstalled;\n}\n\nmetadata.dispositivo = JSON.stringify(dispositivo);\n\nreturn {msg: newMsg, metadata: metadata, msgType: msgType};",
+        "tbelScript" : "return {msg: msg, metadata: metadata, msgType: msgType};"
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "90343a00-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "generarObjeto",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.transform.TbTransformMsgNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 1050,
+        "layoutY" : 224
+      },
+      "configuration" : {
+        "defaultTTL" : 0,
+        "skipLatestPersistence" : false,
+        "useServerTs" : false
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "9034fd50-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "GuardarDatos",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.telemetry.TbMsgTimeseriesNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 1050,
+        "layoutY" : 149
+      },
+      "configuration" : {
+        "ruleChainId" : "979ae910-5c22-11ef-90fa-3113fede6056"
+      },
+      "configurationVersion" : 1,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "90357280-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "Generación de alarmas dispositivos_S1S4",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.flow.TbRuleChainInputNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 801,
+        "layoutY" : 150
+      },
+      "configuration" : {
+        "scriptLang" : "JS",
+        "jsScript" : "var dispositivo = JSON.parse(metadata.dispositivo);\n\nif(metadata.ss_histeresis !== undefined){\n    dispositivo.histeresis = JSON.parse(metadata.ss_histeresis)[dispositivo.mac];\n}\n\nif(metadata.ss_umbrales !== undefined){\n    dispositivo.umbrales = JSON.parse(metadata.ss_umbrales)[dispositivo.mac];\n}\n\nmetadata.dispositivo = JSON.stringify(dispositivo);\n\ndelete metadata.ss_histeresis;\ndelete metadata.ss_umbrales;\n\nreturn {msg: msg, metadata: metadata, msgType: msgType};",
+        "tbelScript" : "return {msg: msg, metadata: metadata, msgType: msgType};"
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "9035e7b0-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "agregarDatosExclusivos",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.transform.TbTransformMsgNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 550,
+        "layoutY" : 150
+      },
+      "configuration" : {
+        "tellFailureIfAbsent" : false,
+        "fetchTo" : "METADATA",
+        "clientAttributeNames" : [ ],
+        "latestTsKeyNames" : [ ],
+        "serverAttributeNames" : [ "histeresis", "umbrales" ],
+        "sharedAttributeNames" : [ ],
+        "getLatestValueWithTs" : false
+      },
+      "configurationVersion" : 1,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "903635d0-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "agregarDatosExclusivos",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.metadata.TbGetAttributesNode"
+    } ],
+    "ruleChainConnections" : null
+  },
+  "relations" : [ ],
+  "attributes" : {
+    "SERVER_SCOPE" : [ ]
+  }
+}

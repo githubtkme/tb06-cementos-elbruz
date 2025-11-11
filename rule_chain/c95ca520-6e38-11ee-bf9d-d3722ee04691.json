@@ -1,0 +1,143 @@
+{
+  "entityType" : "RULE_CHAIN",
+  "entity" : {
+    "additionalInfo" : {
+      "description" : ""
+    },
+    "configuration" : null,
+    "debugMode" : false,
+    "externalId" : {
+      "entityType" : "RULE_CHAIN",
+      "id" : "c95ca520-6e38-11ee-bf9d-d3722ee04691"
+    },
+    "firstRuleNodeId" : {
+      "entityType" : "RULE_NODE",
+      "id" : "c6a992f0-6655-11ef-90fa-3113fede6056"
+    },
+    "id" : {
+      "entityType" : "RULE_CHAIN",
+      "id" : "c95ca520-6e38-11ee-bf9d-d3722ee04691"
+    },
+    "name" : "Control Torreta PTL",
+    "root" : false,
+    "type" : "CORE"
+  },
+  "metaData" : {
+    "connections" : [ {
+      "fromIndex" : 0,
+      "toIndex" : 2,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 1,
+      "toIndex" : 0,
+      "type" : "Success"
+    } ],
+    "firstNodeIndex" : 1,
+    "nodes" : [ {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 526,
+        "layoutY" : 148
+      },
+      "configuration" : {
+        "scriptLang" : "JS",
+        "jsScript" : "var PTLdevice = {};\nvar prev= {};\nprev.DO0 = true;\nprev.DO1 = false;\nprev.DO2 = false;\nprev.DO3 = false;\n\nif (msg.torreta == \"VERDE\")\n    {\n        prev.DO0 = true;\n        prev.DO1 = false;\n        prev.DO2 = false;\n        prev.DO3 = false;\n    }\nif (msg.torreta == \"AMBAR\")\n    {\n        prev.DO0 = false;\n        prev.DO1 = true;\n        prev.DO2 = false;\n        prev.DO3 = false;\n    }\nif (msg.torreta == \"ROJO\")\n    {\n        prev.DO0 = false;\n        prev.DO1 = false;\n        prev.DO2 = false;\n        prev.DO3 = true;\n    }\nreturn {msg: prev, metadata: metadata, msgType: \"POST_ATTRIBUTES_REQUEST\"};",
+        "tbelScript" : null
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "847ca5f0-63fa-11ef-90fa-3113fede6056"
+      },
+      "name" : "Torreta",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.transform.TbTransformMsgNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 278,
+        "layoutY" : 151
+      },
+      "configuration" : {
+        "originatorSource" : "ENTITY",
+        "entityType" : "DEVICE",
+        "entityNamePattern" : "Torreta",
+        "relationsQuery" : {
+          "direction" : "FROM",
+          "maxLevel" : 1,
+          "filters" : [ {
+            "relationType" : "Contains",
+            "entityTypes" : [ ]
+          } ],
+          "fetchLastLevelOnly" : false
+        },
+        "preserveOriginatorIfCustomer" : true
+      },
+      "configurationVersion" : 1,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "c6a992f0-6655-11ef-90fa-3113fede6056"
+      },
+      "name" : "dispositivoTorreta",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.transform.TbChangeOriginatorNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 776,
+        "layoutY" : 148
+      },
+      "configuration" : {
+        "restEndpointUrlPattern" : "http://localhost/api/v1/gIXekZfDpBnWgfzDIO00/telemetry",
+        "requestMethod" : "POST",
+        "useSimpleClientHttpFactory" : false,
+        "parseToPlainText" : false,
+        "ignoreRequestBody" : false,
+        "enableProxy" : false,
+        "useSystemProxyProperties" : false,
+        "proxyScheme" : null,
+        "proxyHost" : null,
+        "proxyPort" : 0,
+        "proxyUser" : null,
+        "proxyPassword" : null,
+        "readTimeoutMs" : 0,
+        "maxParallelRequestsCount" : 0,
+        "headers" : {
+          "Content-Type" : "application/json"
+        },
+        "credentials" : {
+          "type" : "anonymous"
+        },
+        "maxInMemoryBufferSizeInKb" : 256
+      },
+      "configurationVersion" : 3,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "9eceb0b0-932a-11ef-90fa-3113fede6056"
+      },
+      "name" : "Torreta",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.rest.TbRestApiCallNode"
+    } ],
+    "ruleChainConnections" : null
+  },
+  "relations" : [ ],
+  "attributes" : {
+    "SERVER_SCOPE" : [ ]
+  }
+}

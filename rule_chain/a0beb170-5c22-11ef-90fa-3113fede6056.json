@@ -1,0 +1,267 @@
+{
+  "entityType" : "RULE_CHAIN",
+  "entity" : {
+    "additionalInfo" : {
+      "description" : ""
+    },
+    "configuration" : null,
+    "debugMode" : false,
+    "externalId" : null,
+    "firstRuleNodeId" : {
+      "entityType" : "RULE_NODE",
+      "id" : "a0d1c440-5c22-11ef-90fa-3113fede6056"
+    },
+    "id" : {
+      "entityType" : "RULE_CHAIN",
+      "id" : "a0beb170-5c22-11ef-90fa-3113fede6056"
+    },
+    "name" : "Envio de alarmas",
+    "root" : false,
+    "type" : "CORE"
+  },
+  "metaData" : {
+    "connections" : [ {
+      "fromIndex" : 0,
+      "toIndex" : 1,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 0,
+      "toIndex" : 6,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 2,
+      "toIndex" : 0,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 3,
+      "toIndex" : 2,
+      "type" : "True"
+    }, {
+      "fromIndex" : 3,
+      "toIndex" : 4,
+      "type" : "False"
+    }, {
+      "fromIndex" : 4,
+      "toIndex" : 0,
+      "type" : "Success"
+    }, {
+      "fromIndex" : 6,
+      "toIndex" : 5,
+      "type" : "Success"
+    } ],
+    "firstNodeIndex" : 3,
+    "nodes" : [ {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 751,
+        "layoutY" : 150
+      },
+      "configuration" : {
+        "scriptLang" : "JS",
+        "jsScript" : "function replaceVariables(template, variables) {\n    var result = template;\n    for (var key in variables) {\n        if (variables.hasOwnProperty(key)) {\n            var placeholder = '{{' + key + '}}';\n            result = result.split(placeholder).join(variables[key]);\n        }\n    }\n    return result;\n}\n\nfunction timestampToReadableDate(timestamp) {\n    var offset = 6 * 60 * 60 * 1000;\n    var date = new Date(timestamp-offset);\n    \n    var year = date.getFullYear();\n    var month = ('0' + (date.getMonth() + 1)).slice(-2); // Los meses van de 0 a 11\n    var day = ('0' + date.getDate()).slice(-2);\n    \n    var hours = ('0' + date.getHours()).slice(-2);\n    var minutes = ('0' + date.getMinutes()).slice(-2);\n    var seconds = ('0' + date.getSeconds()).slice(-2);\n    \n    return year + \"-\" + month + \"-\" + day + \" \" + hours + \":\" + minutes + \":\" + seconds;\n}\n\nvar dispositivo = JSON.parse(metadata.dispositivo);\nvar notificaciones = JSON.parse(metadata.notificaciones);\nvar notificacionesConfiguracion = JSON.parse(metadata.notificacionesConfiguracion);\nvar alarma = JSON.parse(metadata.alarma);\n\nvar tipoNoficicacionKey = (metadata.isNewAlarm === \"true\") ? \"new\" : \"clear\" ;\nvar tipoAlarma = (metadata.isNewAlarm === \"true\") ? \"🔔 NUEVA ALARMA 🔔\" : \"🔕 ALARMA RESTABLECIDA 🔕\" ;\nvar tipoDispositivo;\n\nif(dispositivo.type !== undefined){\n    var alias = (dispositivo.alias !== undefined) ? dispositivo.alias : \"\";\n    if(dispositivo.type === \"S1\"){\n        var variables = {\n            \"typeDevice\": dispositivo.notificacion.tipo,\n            \"alias\": alias,\n            \"numDevice\": (alias !== \"\") ? \"\" : dispositivo.notificacion.num,\n            \"direction\": dispositivo.notificacion.umbral,\n            \"site\": (dispositivo.sitios > 1) ? \" en \" + dispositivo.nombreSitio : \"\",\n            \"label\": \"(\" + dispositivo.label + \")\",\n            \"value\": dispositivo[dispositivo.notificacion.key],\n            \"symbol\": dispositivo.notificacion.simbolo,\n            \"directionUmbral\": dispositivo.notificacion.umbralSitio,\n            \"umbral\": dispositivo.umbrales[dispositivo.notificacion.key][dispositivo.notificacion.umbralSitio],\n            \"startTime\": timestampToReadableDate(alarma.startTs)\n        };\n    }\n    \n    if(dispositivo.type === \"S4\"){\n        var variables = {\n            \"typeDevice\": (alias !== \"\") ? \"\" : alarma.name.split(\" - \")[1].trim(),\n            \"alias\": alias,\n            \"numDevice\": (alias !== \"\") ? \"\" : (dispositivo.posicion + 1) + \" \",\n            \"site\": (dispositivo.sitios > 1) ? \"en \" + dispositivo.nombreSitio : \"\",\n            \"label\": \"(\" + dispositivo.label + \")\",\n            \"startTime\": timestampToReadableDate(alarma.startTs)\n        }\n    }\n    \n    tipoDispositivo = dispositivo.type;\n}\n\nif(dispositivo.tipoDispositivo !== undefined){\n    if(dispositivo.tipoDispositivo === \"CFE\" || dispositivo.tipoDispositivo === \"UPS\" || dispositivo.tipoDispositivo === \"PLANTA\"){\n        var value = \"\";\n        for(var key in dispositivo.voltaje){\n            value += key + \": \" + dispositivo.voltaje[key];\n            if(key != \"V3\"){\n                value += \", \";\n            }\n        }\n        \n        if(dispositivo.clave === \"CE\" || dispositivo.clave === \"PE\"){\n            var variables = {\n                \"typeDevice\": (dispositivo.tipoDispositivo === \"UPS\") ? dispositivo.tipoDispositivo + \" de \" + dispositivo.subTipo : dispositivo.tipoDispositivo,\n                \"numDevice\": dispositivo.posicion + 1,\n                \"msgAlarm\": dispositivo.alarma,\n                \"site\": (dispositivo.sitios > 1) ? \" en \" + dispositivo.nombreSitio : \"\",\n                \"value\": value,\n                \"startTime\": timestampToReadableDate(alarma.startTs)\n            };\n            tipoDispositivo = \"CE\";\n        }else{\n            var variables = {\n                \"typeDevice\": (dispositivo.tipoDispositivo === \"UPS\") ? dispositivo.tipoDispositivo + \" de \" + dispositivo.subTipo : dispositivo.tipoDispositivo,\n                \"numDevice\": dispositivo.posicion + 1,\n                \"msgAlarm\": dispositivo.alarma,\n                \"site\": (dispositivo.sitios > 1) ? \" en \" + dispositivo.nombreSitio : \"\",\n                \"value\": value,\n                \"directionUmbral\": dispositivo.umbralAlarma,\n                \"umbral\": dispositivo.umbrales[dispositivo.umbralAlarma],\n                \"startTime\": timestampToReadableDate(alarma.startTs)\n            };\n            tipoDispositivo = \"default\";\n        }\n    }\n    \n    if(dispositivo.tipoDispositivo === \"DIESEL\"){\n        var variables = {\n            \"typeDevice\": (dispositivo.clave === \"D\") ? \"DIESEL\" : \"PRECALENTADOR\",\n            \"numDevice\": dispositivo.posicion + 1,\n            \"msgAlarm\": (dispositivo.clave === \"D\") ? \"Bajo nivel de diesel\" : \"Precalentador apagado\",\n            \"site\": (dispositivo.sitios > 1) ? \" en \" + dispositivo.nombreSitio : \"\",\n            \"startTime\": timestampToReadableDate(alarma.startTs)\n        }\n        tipoDispositivo = \"diesel\";\n    }\n    \n}\nvar tituloTemplate = notificaciones[tipoDispositivo][tipoNoficicacionKey].titulo;\nvar titulo = replaceVariables(tituloTemplate, variables);\nvariables[\"title\"] = titulo;\n\nif(tipoNoficicacionKey === \"clear\"){\n    variables[\"endTime\"] = timestampToReadableDate(alarma.clearTs);\n    variables[\"duration\"] = Math.round(((alarma.clearTs - alarma.startTs))/60000);\n}\nvar cuerpoTemplate = notificaciones[tipoDispositivo][tipoNoficicacionKey].cuerpo;\nvar cuerpo = replaceVariables(cuerpoTemplate, variables);\n\nvar newMSG = {\n    \"endPointTelegram\": notificacionesConfiguracion.telegram.endPoint,\n    \"text\": tipoAlarma + \" \\n\\n \" + cuerpo,\n    \"chat_id\": notificacionesConfiguracion.telegram.id_telegram,\n    \"subject\": tipoAlarma + \" \" + titulo,\n    \"body\": tipoAlarma + \" \\n\\n \" + cuerpo,\n    \"correos\": notificacionesConfiguracion.email.correos,\n    \"correos_cc\": notificacionesConfiguracion.email.correos_cc,\n};\n\nreturn {msg: newMSG, metadata: metadata, msgType: msgType};",
+        "tbelScript" : "return {msg: msg, metadata: metadata, msgType: msgType};"
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "a0cf5340-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "Test",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.transform.TbTransformMsgNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 999,
+        "layoutY" : 149
+      },
+      "configuration" : {
+        "restEndpointUrlPattern" : "$[endPointTelegram]",
+        "requestMethod" : "POST",
+        "useSimpleClientHttpFactory" : false,
+        "parseToPlainText" : false,
+        "ignoreRequestBody" : false,
+        "enableProxy" : false,
+        "useSystemProxyProperties" : false,
+        "proxyScheme" : null,
+        "proxyHost" : null,
+        "proxyPort" : 0,
+        "proxyUser" : null,
+        "proxyPassword" : null,
+        "readTimeoutMs" : 0,
+        "maxParallelRequestsCount" : 0,
+        "headers" : {
+          "Content-Type" : "application/json"
+        },
+        "credentials" : {
+          "type" : "anonymous"
+        },
+        "maxInMemoryBufferSizeInKb" : 256
+      },
+      "configurationVersion" : 3,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "a0d08bc0-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "telegramAPI",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.rest.TbRestApiCallNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 500,
+        "layoutY" : 80
+      },
+      "configuration" : {
+        "dataToFetch" : "ATTRIBUTES",
+        "dataMapping" : {
+          "notificacionesNET21" : "notificaciones",
+          "notificacionesConfiguracion" : "notificacionesConfiguracion"
+        },
+        "fetchTo" : "METADATA"
+      },
+      "configurationVersion" : 1,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "a0d12800-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "notificacionesNET21Tenant",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.metadata.TbGetTenantAttributeNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 274,
+        "layoutY" : 149
+      },
+      "configuration" : {
+        "scriptLang" : "JS",
+        "jsScript" : "var dispositivo = JSON.parse(metadata.dispositivo);\n\nreturn (dispositivo.dispositivo === \"NET21\");",
+        "tbelScript" : "return msg.temperature > 20;"
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "a0d1c440-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "dispositivoEsNET21",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.filter.TbJsFilterNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 499,
+        "layoutY" : 208
+      },
+      "configuration" : {
+        "dataToFetch" : "ATTRIBUTES",
+        "dataMapping" : {
+          "notificacionesIbeacon" : "notificaciones",
+          "notificacionesConfiguracion" : "notificacionesConfiguracion"
+        },
+        "fetchTo" : "METADATA"
+      },
+      "configurationVersion" : 1,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "a0d26080-5c22-11ef-90fa-3113fede6056"
+      },
+      "name" : "notificacionesIbeaconTenant",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.metadata.TbGetTenantAttributeNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 1000,
+        "layoutY" : 252
+      },
+      "configuration" : {
+        "useSystemSmtpSettings" : true,
+        "smtpHost" : "localhost",
+        "smtpPort" : 25,
+        "username" : null,
+        "password" : null,
+        "smtpProtocol" : "smtp",
+        "timeout" : 10000,
+        "enableTls" : false,
+        "tlsVersion" : "TLSv1.2",
+        "enableProxy" : false,
+        "proxyHost" : null,
+        "proxyPort" : null,
+        "proxyUser" : null,
+        "proxyPassword" : null
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "c265e650-60e5-11ef-90fa-3113fede6056"
+      },
+      "name" : "eviarEmail",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.mail.TbSendEmailNode"
+    }, {
+      "additionalInfo" : {
+        "description" : "",
+        "layoutX" : 758,
+        "layoutY" : 251
+      },
+      "configuration" : {
+        "fromTemplate" : "sender@tkmecloud.io",
+        "toTemplate" : "$[correos]",
+        "ccTemplate" : "$[correos_cc]",
+        "bccTemplate" : "",
+        "subjectTemplate" : "$[subject]",
+        "mailBodyType" : "false",
+        "bodyTemplate" : "$[body]"
+      },
+      "configurationVersion" : 0,
+      "createdTime" : 0,
+      "debugSettings" : null,
+      "externalId" : null,
+      "id" : {
+        "entityType" : "RULE_NODE",
+        "id" : "c26745e0-60e5-11ef-90fa-3113fede6056"
+      },
+      "name" : "enviarEmail",
+      "queueName" : null,
+      "ruleChainId" : null,
+      "singletonMode" : false,
+      "type" : "org.thingsboard.rule.engine.mail.TbMsgToEmailNode"
+    } ],
+    "ruleChainConnections" : null
+  },
+  "relations" : [ ],
+  "attributes" : {
+    "SERVER_SCOPE" : [ ]
+  }
+}
